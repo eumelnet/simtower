@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>SimTower · Browser Edition</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><h1>Sim<span>Tower</span></h1><div id="stats"><b id="cash"></b><span id="pop"></span><span id="stars"></span><time></time></div></header>
+  <div id="launch">
+    <img id="title" hidden alt="SimTower">
+    <div><small>WINDOWS 3.X · BROWSER EDITION</small><h2>Dein Hochhaus</h2>
+      <p id="status">Lade die CD-Grafiken …</p>
+      <input hidden type="file" id="file" accept=".json">
+      <div hidden id="start"><button id="continue" hidden>Weiterspielen</button><button id="new">Neuer Turm</button><button id="sample">Beispielturm</button></div>
+      <p>Du startest mit 2 Millionen Dollar. Baue eine Lobby, vermiete Büros und verbinde die Etagen. Für den zweiten Stern brauchst du 300 Personen.</p>
+    </div>
+  </div>
+  <div id="play" hidden>
+    <nav>
+      <button id="pause">Pause</button><select id="speed" aria-label="Geschwindigkeit"><option value="1">1×</option><option value="4">4×</option><option value="12">12×</option></select>
+      <button id="save">Speichern</button><button id="load">Laden</button><button id="home">Startmenü</button>
+      <button id="sound">Ton aus</button><button id="full">Vollbild</button>
+    </nav>
+    <article>
+      <aside><div id="tools"></div></aside>
+      <section>
+        <canvas aria-label="Baufläche" tabindex="0"></canvas>
+        <div class="zoom"><button id="minus" aria-label="Verkleinern">−</button><button id="center">EG</button><button id="plus" aria-label="Vergrößern">+</button></div>
+        <div id="coords"></div>
+      </section>
+    </article>
+    <output role="status"></output>
+    <footer><span>Linksklick: bauen · Ziehen: Lobby, Boden oder Aufzug · Rechts ziehen: verschieben · Mausrad: Zoom · Leertaste: Pause</span><button id="help">Bauhilfe</button></footer>
+  </div>
+</main>
+<dialog><h2 id="heading"></h2><p id="details"></p><div id="actions"></div><button id="close">Schließen</button></dialog>
+<script type="module" src="game.js"></script>
+</html>

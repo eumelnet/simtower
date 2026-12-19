@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!build.mjs
+!index.html
+!style.css
+!game.js
+!tests/
+!tests/*.mjs

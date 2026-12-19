@@ -1,0 +1,10 @@
+{
+  "name": "simtower-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

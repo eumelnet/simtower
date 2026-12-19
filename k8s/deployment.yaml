@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: simtower-data
+  namespace: spiele
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simtower-web
+  namespace: spiele
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: simtower-web
+  template:
+    metadata:
+      labels:
+        app: simtower-web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: simtower-web
+          image: ghcr.io/eumelnet/simtower:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html/data
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: simtower-data
+            readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: simtower-web
+  namespace: spiele
+spec:
+  selector:
+    app: simtower-web
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: simtower-web
+  namespace: spiele
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/auth-url: https://oauth.b.eumel.de/oauth2/auth
+    nginx.ingress.kubernetes.io/auth-signin: https://oauth.b.eumel.de/oauth2/start?rd=https://$host$escaped_request_uri
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [simtower.b.eumel.de]
+      secretName: simtower-b-eumel-de-tls
+  rules:
+    - host: simtower.b.eumel.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: simtower-web
+                port:
+                  number: 80
