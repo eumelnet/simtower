@@ -40,9 +40,20 @@ docker run --rm -p 127.0.0.1:8086:8080 \
   --mount "type=bind,src=$PWD/data/simtower.json,dst=/usr/share/nginx/html/data/simtower.json,readonly" simtower-web:local
 ```
 
-Den Python-Server vorher beenden oder einen anderen Port wählen. Der [Workflow](.github/workflows/docker.yml) baut und testet ohne CD und veröffentlicht bei Push auf `main` bzw. `v*` nach GHCR. Das [Manifest](k8s/deployment.yaml) erwartet das lesbare Image `ghcr.io/eumelnet/simtower:latest`, Namespace `spiele`, `local-path`, Nginx, OAuth und Let's Encrypt. Nach Bereitstellung von Image und DNS `kubectl apply -f k8s/deployment.yaml` verwenden. Für automatisches Laden `simtower.json` im Stammverzeichnis des PVC `simtower-data` bereitstellen. Alle Pfade inklusive `/data/` liegen hinter der Anmeldung.
+Den Python-Server vorher beenden oder einen anderen Port wählen. Der [Workflow](.github/workflows/docker.yml) baut und testet ohne CD und veröffentlicht bei Push auf `main` bzw. `v*` nach GHCR.
 
-Für Cluster ohne Zugriff auf das private GHCR-Image gibt es eine Alternative: `npm ci`, `npm run build`, `npm test` und `kubectl apply --server-side -k .`. Kustomize erzeugt aus den fünf Webdateien eine versionierte ConfigMap für Nginx. Die CD-Ressourcen bleiben auf dem separaten PVC. Nach Codeänderungen Build und Kustomize-Deployment wiederholen.
+## Kubernetes mit Helm
+
+**Zusätzlich zum Image erforderlich:** `simtower.json`. Für den automatischen Start auf `https://simtower.b.eumel.de` liest ein Init-Container die Originaldaten aus dem privaten Repository [spiele-data](https://github.com/eumelnet/spiele-data). Er prüft SHA-256, ergänzt fehlende Dateien im PVC `simtower-data` und bricht bei abweichenden Dateien ab. Der Webserver hat nur Lesezugriff auf die Daten.
+
+Im Checkout von `spiele-data` einmal pro Cluster [Namespace und Secret einrichten](https://github.com/eumelnet/spiele-data#neuer-cluster). Dann im selben Checkout:
+
+```sh
+sh deploy.sh simtower
+kubectl -n spiele rollout status deployment/simtower-web
+```
+
+Das Skript verwendet `webapp` 0.2.0 mit `common.yaml` und `helm/simtower.yaml`. Es setzt `local-path`, nginx-Ingress, OAuth und den ClusterIssuer `letsencrypt` voraus. Das [bisherige Manifest](k8s/deployment.yaml) bleibt als Alternative für manuell befüllte PVCs. Nicht parallel zum Helm-Release anwenden.
 
 ## Quellen
 
